@@ -23,58 +23,88 @@ const processSteps = [
 ];
 ---
 
-<section id="processo" data-motion-section class="border-y border-border bg-card/50">
-  <div class="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:px-10 lg:py-32">
-    <div class="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
+<section id="processo" class="paper-section process" aria-labelledby="process-title">
+  <div class="landing-frame">
+    <div class="process-intro">
       <div>
-        <p class="section-kicker">/ como funciona</p>
-        <h2 class="mt-5 max-w-xl font-display text-4xl font-semibold leading-[1.02] tracking-[-0.06em] sm:text-5xl">
-          Do desafio ao <span class="text-primary">resultado.</span>
-        </h2>
+        <p class="section-kicker">Como funciona</p>
+        <h2 id="process-title" class="landing-title">Do desafio ao <em>resultado.</em></h2>
       </div>
-      <p class="max-w-xs text-sm leading-6 text-muted-foreground">
-        Um processo direto, transparente e construído para fazer sentido para a sua realidade.
-      </p>
+      <p>Da primeira conversa à evolução depois da entrega, você acompanha o que está sendo feito e o que vem a seguir.</p>
     </div>
-
-    <div
-      data-motion-list
-      class="mt-16 grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-background md:grid-cols-2 lg:grid-cols-4 shadow-sm"
-    >
-      {
-        processSteps.map((step, index) => {
-          const borderClasses = [
-            // Mobile (1 col): divider between stacked cards
-            index > 0 ? "border-t border-border" : "",
-            // Tablet (md: 2 cols): vertical & horizontal dividers
-            index % 2 === 1 ? "md:border-l md:border-border" : "md:border-l-0",
-            index >= 2 ? "md:border-t md:border-border" : "md:border-t-0",
-            // Desktop (lg: 4 cols): 3 explicit vertical dividers (between 1-2, 2-3, 3-4)
-            "lg:border-t-0",
-            index > 0 ? "lg:border-l lg:border-border" : "lg:border-l-0",
-          ]
-            .filter(Boolean)
-            .join(" ");
-
-          return (
-            <article
-              data-motion-item
-              data-motion-tilt
-              data-motion-spotlight
-              class={`relative bg-background p-7 sm:p-9 lg:p-10 transition-colors ${borderClasses}`}
-            >
-              <span class="font-mono text-xs text-primary">{step.number}</span>
-              <h3 class="mt-12 font-display text-3xl font-semibold tracking-[-0.05em] lg:mt-16 text-foreground">
-                {step.title}
-              </h3>
-              <p class="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">
-                {step.description}
-              </p>
-              <div class="mt-8 h-px w-12 bg-primary"></div>
-            </article>
-          );
-        })
-      }
-    </div>
+    <ol class="process-steps" role="list">
+      {processSteps.map(({ number, title, description }) => (
+        <li>
+          <span class="process-number" aria-hidden="true">{number}</span>
+          <div>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
+
+<style>
+  .process { padding-block: var(--section-space); }
+  .process-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr); align-items: end; gap: 1.15rem 3rem; }
+  .process-intro > p { max-width: 33ch; color: var(--soft-ink); line-height: 1.6; }
+  .process-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(3.3rem, 6vw, 5.8rem); }
+  .process-steps li { position: relative; padding-right: clamp(0.85rem, 3vw, 2.75rem); }
+  .process-number {
+    display: grid;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    margin-top: -1.375rem;
+    place-items: center;
+    border: 1px solid #859570;
+    border-radius: 50%;
+    background: var(--paper);
+    color: #435a31;
+    font: 500 0.86rem / 1 var(--font-mono);
+  }
+  .process-steps h3 { margin-top: 1.2rem; font: 600 clamp(1.55rem, 2.6vw, 2.4rem) / 1.05 var(--font-display); letter-spacing: -0.055em; }
+  .process-steps p { margin-top: 0.55rem; color: var(--soft-ink); line-height: 1.55; }
+
+  @media (min-width: 48.01rem) {
+    .process-steps::before,
+    .process-steps::after {
+      position: absolute;
+      inset: 0 calc(25% - 1.375rem) auto 1.375rem;
+      height: 1px;
+      background: #9da78c;
+      content: "";
+    }
+    .process-steps::after { background: #506a35; transform-origin: left; }
+    .process-steps li { z-index: 1; }
+
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .process-steps { view-timeline: --process-steps block; }
+        .process-steps::after {
+          animation: draw-connector linear both;
+          animation-timeline: --process-steps;
+          animation-range: entry 0% cover 38%;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .process-intro, .process-steps { grid-template-columns: 1fr; }
+    .process-steps { margin-top: 2rem; }
+    .process-steps li { display: grid; grid-template-columns: 2.75rem 1fr; gap: 0.8rem; border-top: 0; padding: 0 0 1.4rem; }
+    .process-steps li:last-child { padding-bottom: 0; }
+    .process-steps li:not(:last-child)::before {
+      position: absolute;
+      inset: 2.75rem auto 0 1.375rem;
+      width: 1px;
+      background: #9da78c;
+      content: "";
+    }
+    .process-number, .process-steps h3 { margin-top: 0; }
+  }
+
+  @keyframes draw-connector { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+</style>

@@ -5,12 +5,14 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  contentTarget?: string;
 }
 
 const {
   title = "JLA Code | Criação de Sites e Soluções Digitais",
   description = "Transforme ideias em soluções digitais que funcionam de verdade. A JLA Code oferece desenvolvimento web e suporte técnico especializado. Fale com a gente.",
   image = "/og-image.webp",
+  contentTarget = "#home",
 } = Astro.props;
 
 const siteURL = "https://jlacode.com.br";
@@ -19,11 +21,11 @@ const socialImageURL = new URL(image, siteURL);
 ---
 
 <!doctype html>
-<html lang="pt-BR" class="dark scroll-smooth">
+<html lang="pt-BR" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101411" />
+    <meta name="theme-color" content="#11150f" />
     <meta name="description" content={description} />
     <meta
       name="keywords"
@@ -79,6 +81,14 @@ const socialImageURL = new URL(image, siteURL);
       "serviceType": ["Desenvolvimento web", "Suporte técnico", "Estratégia digital"]
     })} />
 
+    <!-- Privacy-friendly analytics by Plausible -->
+    <script is:inline async src="https://plausible.jlacode.com.br/js/pa-eEYcwIUFXPpBaI40FaqkG.js"></script>
+    <script is:inline>
+      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+      plausible.init()
+    </script>
+
+
     <!-- Google tag (gtag.js) -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-EBTQGSW7KV"></script>
     <script is:inline>
@@ -92,7 +102,7 @@ const socialImageURL = new URL(image, siteURL);
   </head>
   <body class="min-h-screen overflow-x-hidden bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
     <a
-      href="#home"
+      href={contentTarget}
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-primary-foreground"
     >
       Pular para o conteúdo

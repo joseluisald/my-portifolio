@@ -28,16 +28,16 @@ const faqs = [
 ];
 ---
 
-<section id="duvidas" aria-labelledby="faq-titulo" data-motion-section class="border-t border-border">
-  <div class="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:px-10 lg:py-32">
+<section id="duvidas" aria-labelledby="faq-titulo" class="faq-section border-t border-border">
+  <div class="landing-frame py-[var(--section-space)]">
     <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-      <div data-motion-reveal>
-        <p class="section-kicker">/ perguntas frequentes</p>
+      <div>
+        <p class="section-kicker">Perguntas frequentes</p>
         <h2
           id="faq-titulo"
-          class="mt-5 max-w-md font-display text-4xl font-semibold leading-[1.02] tracking-[-0.06em] sm:text-5xl"
+          class="landing-title max-w-md"
         >
-          Antes de começar, vamos deixar tudo mais <span class="text-primary">claro.</span>
+          Antes de <em>começar.</em>
         </h2>
         <p class="mt-6 max-w-sm text-base leading-7 text-muted-foreground">
           Se a sua dúvida não estiver aqui, você pode levar a pergunta direto para a nossa conversa.
@@ -50,20 +50,20 @@ const faqs = [
         </a>
       </div>
 
-      <div data-motion-list class="divide-y divide-border border-y border-border">
+      <div class="divide-y divide-border border-y border-border">
         {
           faqs.map((faq) => (
-            <details data-motion-item class="group py-5 first:pt-0 last:pb-0">
+            <details class="group py-5 first:pt-0 last:pb-0">
               <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-1 font-display text-lg font-semibold tracking-[-0.03em] marker:hidden">
                 <span>{faq.question}</span>
                 <span
-                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border font-mono text-lg font-normal text-primary transition-transform duration-300 group-open:rotate-45"
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border font-mono text-lg font-normal text-primary transition-transform duration-150 group-open:rotate-45"
                   aria-hidden="true"
                 >
                   +
                 </span>
               </summary>
-              <p class="max-w-2xl pt-4 text-sm leading-6 text-muted-foreground">{faq.answer}</p>
+              <p class="max-w-2xl pt-4 text-base leading-7 text-muted-foreground">{faq.answer}</p>
             </details>
           ))
         }
@@ -84,3 +84,21 @@ const faqs = [
     },
   })),
 })} />
+
+
+<style>
+  .faq-section { background: #191f16; }
+  details[open] summary { color: var(--color-primary); }
+  @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+    @media (prefers-reduced-motion: no-preference) {
+      details::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transition: block-size 240ms var(--ease-out), opacity 165ms ease, content-visibility 240ms allow-discrete;
+      }
+      details[open]::details-content { block-size: auto; opacity: 1; }
+    }
+  }
+</style>

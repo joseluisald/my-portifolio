@@ -1,16 +1,36 @@
-<div
-  x-data="neuralNetwork()"
-  x-init="init()"
-  @resize.window.debounce.100ms="onResize()"
-  class="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-  aria-hidden="true"
->
-  <!-- Atmospheric soft glows -->
-  <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_68%_38%,rgba(183,243,77,0.11),transparent_42%),radial-gradient(circle_at_18%_65%,rgba(64,123,255,0.08),transparent_38%)]"></div>
-
-  <!-- Interactive HTML5 Canvas Neural Network -->
-  <canvas
-    x-ref="canvas"
-    class="pointer-events-none absolute inset-0 h-full w-full opacity-90 transition-opacity duration-700"
-  ></canvas>
+<div class="mesh" data-hero-art aria-hidden="true">
+  <div class="mesh-art" data-hero-artwork>
+    <canvas></canvas>
+  </div>
 </div>
+
+<style>
+  .mesh {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1.12;
+    border: 1px solid #c4e6ae35;
+    border-radius: 0.75rem;
+    background:
+      linear-gradient(#aac99511 1px, transparent 1px),
+      linear-gradient(90deg, #aac99511 1px, transparent 1px),
+      radial-gradient(ellipse at 55% 44%, #334922, #141e12 76%);
+    background-size: 2.45rem 2.45rem, 2.45rem 2.45rem, auto;
+    background-position: center;
+    box-shadow: 0 1px 0 #e0ffa311 inset, 0 28px 72px #090d0755;
+  }
+  .mesh::before, .mesh::after {
+    position: absolute;
+    z-index: 1;
+    width: 1rem;
+    height: 1rem;
+    border-color: var(--color-primary);
+    pointer-events: none;
+    content: "";
+  }
+  .mesh::before { inset: 0.8rem auto auto 0.8rem; border-width: 1px 0 0 1px; }
+  .mesh::after { inset: auto 0.8rem 0.8rem auto; border-width: 0 1px 1px 0; }
+  .mesh-art { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #a8d65720, transparent 68%); }
+  canvas { display: block; width: 100%; height: 100%; }
+  @media (max-width: 53rem) { .mesh { aspect-ratio: 1.65; min-height: 11rem; } }
+</style>

@@ -50,36 +50,24 @@
 
 @layer base {
   :root {
-    --background: 150 17% 7%;
-    --foreground: 72 22% 94%;
-
-    --card: 150 14% 11%;
-    --card-foreground: 72 22% 94%;
-
-    --popover: 150 14% 11%;
-    --popover-foreground: 72 22% 94%;
-
-    --primary: 80 85% 63%;
-    --primary-foreground: 150 17% 7%;
-
-    --secondary: 150 11% 17%;
-    --secondary-foreground: 72 22% 94%;
-
-    --muted: 150 11% 17%;
-    --muted-foreground: 150 10% 70%;
-
-    --accent: 150 11% 17%;
-    --accent-foreground: 72 22% 94%;
-
+    color-scheme: dark;
+    --background: 100 17% 7%;
+    --foreground: 65 27% 94%;
+    --card: 100 16% 11%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: 79 88% 66%;
+    --primary-foreground: 93 24% 8%;
+    --secondary: 100 12% 17%;
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: 83 10% 69%;
+    --accent: var(--secondary);
+    --accent-foreground: var(--foreground);
     --destructive: 0 70% 55%;
     --destructive-foreground: 72 22% 94%;
-
-    --border: 150 9% 22%;
-    --input: 150 9% 22%;
-    --ring: 80 85% 63%;
-
     --radius: 0.75rem;
-
     --sidebar-background: 150 17% 7%;
     --sidebar-foreground: 72 22% 94%;
     --sidebar-primary: 80 85% 63%;
@@ -88,28 +76,15 @@
     --sidebar-accent-foreground: 72 22% 94%;
     --sidebar-border: 150 9% 22%;
     --sidebar-ring: 80 85% 63%;
-  }
-
-  .dark {
-    --background: 150 17% 7%;
-    --foreground: 72 22% 94%;
-    --card: 150 14% 11%;
-    --card-foreground: 72 22% 94%;
-    --popover: 150 14% 11%;
-    --popover-foreground: 72 22% 94%;
-    --primary: 80 85% 63%;
-    --primary-foreground: 150 17% 7%;
-    --secondary: 150 11% 17%;
-    --secondary-foreground: 72 22% 94%;
-    --muted: 150 11% 17%;
-    --muted-foreground: 150 10% 70%;
-    --accent: 150 11% 17%;
-    --accent-foreground: 72 22% 94%;
-    --destructive: 0 70% 55%;
-    --destructive-foreground: 72 22% 94%;
-    --border: 150 9% 22%;
-    --input: 150 9% 22%;
-    --ring: 80 85% 63%;
+    --border: 85 10% 23%;
+    --input: var(--border);
+    --ring: var(--primary);
+    --ink: #11150f;
+    --paper: #eeefe5;
+    --soft-ink: #bec5b6;
+    --rule: #e5efd02b;
+    --section-space: clamp(4.25rem, 8.2vw, 8rem);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
 }
 
@@ -119,9 +94,8 @@
   }
 
   html {
-    scroll-behavior: smooth;
-    scrollbar-color: hsl(var(--primary)) hsl(var(--card));
-    scrollbar-width: thin;
+    scroll-padding-top: 5rem;
+    scrollbar-gutter: stable;
   }
 
   ::-webkit-scrollbar {
@@ -148,6 +122,13 @@
     margin: 0;
   }
 
+  [x-cloak] { display: none !important; }
+
+  :where(a, button, input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+
   ::selection {
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
@@ -155,7 +136,6 @@
 
   :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {
     overflow-wrap: anywhere;
-    word-break: break-word;
   }
 
   button,
@@ -170,68 +150,128 @@
   }
 }
 
-@layer components {
-  .section-kicker {
-    @apply font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary;
-  }
 
-  [data-motion-spotlight] {
-    position: relative;
-    isolation: isolate;
-  }
-
-  [data-motion-spotlight]::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background: radial-gradient(
-      420px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
-      hsl(var(--primary) / 0.1),
-      transparent 68%
-    );
-    content: "";
-    opacity: 0;
-    transition: opacity 500ms ease;
-  }
-
-  [data-motion-spotlight]:hover::before {
-    opacity: 1;
-  }
-
-  [data-motion-tilt] {
-    transform-style: preserve-3d;
-    will-change: transform;
-  }
-
-  [data-motion-magnetic] {
-    will-change: transform;
-  }
-
-  [data-motion="ready"] [data-motion-section],
-  [data-motion="ready"] [data-motion-reveal],
-  [data-motion="ready"] [data-motion-list] > [data-motion-item],
-  [data-motion="ready"] main h1,
-  [data-motion="ready"] main h2,
-  [data-motion="ready"] main h3,
-  [data-motion="ready"] main p,
-  [data-motion="ready"] main .section-kicker {
-    opacity: 0;
-  }
-
+@layer base {
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
+    html, *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
+      transition-duration: 0s !important;
     }
+  }
+}
+
+@layer components {
+  .section-kicker {
+    color: var(--color-primary);
+    font: 500 0.79rem / 1.45 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .landing-frame {
+    box-sizing: content-box;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.15rem, 5.5vw, 5rem);
+  }
+  .landing-title {
+    margin-top: 0.95rem;
+    font: 600 clamp(2.45rem, 5vw, 5.15rem) / 1.02 var(--font-display);
+    letter-spacing: -0.058em;
+    text-wrap: balance;
+  }
+  .landing-title em { color: var(--color-primary); font-style: normal; }
+  .paper-section {
+    color-scheme: light;
+    color: var(--ink);
+    background: var(--paper);
+    --rule: #26331f33;
+    --soft-ink: #50594a;
+  }
+  .paper-section :is(.section-kicker, .landing-title em) { color: #49632f; }
+  .action, .landing-text-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    width: fit-content;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .action {
+    padding: 0.85rem 1.2rem;
+    border-radius: 0.45rem;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease, scale 140ms var(--ease-out);
+  }
+  .action > svg { flex-shrink: 0; }
+  .action-primary { color: var(--color-primary-foreground); background: var(--color-primary); }
+  .action:not(:disabled):active { scale: 0.975; }
+  .landing-text-link { text-decoration: underline; text-underline-offset: 0.28em; transition: color 160ms ease; }
+  .editorial-panel {
+    border: 1px solid var(--rule);
+    border-radius: 0.9rem;
+    background: var(--color-card);
+    box-shadow: 0 1px 0 #ffffff07 inset, 0 12px 32px #080b061a;
+  }
+  .workspace-header { background: color-mix(in srgb, var(--ink) 91%, transparent); border-bottom: 1px solid var(--rule); }
+  .workspace-title {
+    font: 600 clamp(2.35rem, 5vw, 4.7rem) / 0.98 var(--font-display);
+    letter-spacing: -0.07em;
+    text-wrap: balance;
+  }
+  .site-dialog {
+    width: calc(100% - 2rem);
+    max-height: min(52rem, calc(100dvh - 2rem));
+    margin: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--rule);
+    border-radius: 0.9rem;
+    background: var(--color-card);
+    color: var(--color-foreground);
+    box-shadow: 0 20px 64px #080b0699;
+  }
+  .site-dialog::backdrop { background: #090c08bd; }
+  .dialog-content { padding: clamp(1.15rem, 4vw, 2rem); }
+  .dialog-close {
+    display: grid;
+    flex: 0 0 2.75rem;
+    min-height: 2.75rem;
+    place-items: center;
+    border-radius: 0.4rem;
+    color: var(--soft-ink);
+    cursor: pointer;
+  }
+  html:has(.site-dialog[open]) { overflow: hidden; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-dialog[open] {
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+      @starting-style {
+        opacity: 0;
+        transform: scale(0.975);
+      }
+    }
+    .site-dialog[open]::backdrop {
+      transition: opacity 150ms var(--ease-out);
+      @starting-style { opacity: 0; }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .action-primary:hover { background: #d0fa8a; }
+    .landing-text-link:hover { color: var(--color-primary); }
+    .dialog-close:hover { color: var(--color-foreground); background: var(--color-secondary); }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .action:not(:disabled):active { scale: none; } }
+}
+
+@media (pointer: coarse) {
+  :is(input:not([type="radio"], [type="checkbox"]), textarea, select):is(.text-sm, .text-xs, .text-\[11px\]) {
+    font-size: 1rem;
   }
 }

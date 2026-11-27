@@ -1,186 +1,58 @@
-import { animate, inView, stagger } from "motion";
+const easeOut = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+export function initMotion() {
+  const artwork = document.querySelector("[data-hero-artwork]");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!artwork || reducedMotion.matches) return;
 
-const animateIn = (
-  elements: Element | Element[],
-  keyframes: Record<string, unknown> = {},
-  transition: Record<string, unknown> = {},
-) => {
-  return animate(
-    elements,
-    { opacity: [0, 1], y: [24, 0], ...keyframes },
-    { duration: 0.72, ease, ...transition },
-  );
-};
+  const active = new Set<Animation>();
 
-const resetMagnetic = (element: HTMLElement) => {
-  animate(
-    element,
-    { x: 0, y: 0 },
-    { type: "spring", stiffness: 300, damping: 22 },
-  );
-};
+  function play(element: Element | null, frames: Keyframe[], duration: number, delay = 0) {
+    if (!element) return;
+    const animation = element.animate(frames, { duration, delay, easing: easeOut, fill: "backwards" });
+    active.add(animation);
+    animation.finished.then(() => active.delete(animation), () => active.delete(animation));
+  }
 
-const initMagnetic = () => {
-  document
-    .querySelectorAll<HTMLElement>("[data-motion-magnetic]")
-    .forEach((element) => {
-      element.addEventListener("pointermove", (event) => {
-        const bounds = element.getBoundingClientRect();
-        const x = event.clientX - bounds.left - bounds.width / 2;
-        const y = event.clientY - bounds.top - bounds.height / 2;
-
-        animate(
-          element,
-          { x: x * 0.14, y: y * 0.14 },
-          { type: "spring", stiffness: 280, damping: 18 },
-        );
-      });
-
-      element.addEventListener("pointerleave", () => resetMagnetic(element));
+  if (window.scrollY <= 40 && !location.hash) {
+    document.querySelectorAll("[data-hero-line]").forEach((line, index) => {
+      play(line, [
+        { opacity: 0.7, transform: "translateY(0.14em)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ], index === 0 ? 540 : 440, index === 0 ? 0 : 95);
     });
-};
+    play(artwork, [
+      { opacity: 0.55, transform: "scale(0.98)" },
+      { opacity: 1, transform: "scale(1)" },
+    ], 650);
+  }
 
-const initTilt = () => {
-  document
-    .querySelectorAll<HTMLElement>("[data-motion-tilt]")
-    .forEach((element) => {
-      element.addEventListener("pointermove", (event) => {
-        const bounds = element.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+  const rise = (distance: number, opacity: number): Keyframe[] => [
+    { opacity, transform: `translateY(${distance}px)` },
+    { opacity: 1, transform: "translateY(0)" },
+  ];
 
-        animate(
-          element,
-          { rotateX: y * -3, rotateY: x * 3 },
-          { type: "spring", stiffness: 220, damping: 24 },
-        );
-      });
+  const revealThreshold = 0.12;
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, intersectionRatio } of entries) {
+      if (intersectionRatio < revealThreshold) continue;
+      observer.unobserve(target);
+      if (reducedMotion.matches || target.matches(":focus-within")) continue;
 
-      element.addEventListener("pointerleave", () => {
-        animate(
-          element,
-          { rotateX: 0, rotateY: 0 },
-          { type: "spring", stiffness: 220, damping: 24 },
-        );
-      });
-    });
-};
+      if (target.getAttribute("data-scroll-motion") === "contact") {
+        play(target.querySelector("[data-motion-lead]"), rise(16, 0.68), 520);
+        play(target.querySelector("[data-motion-support]"), rise(10, 0.78), 410, 75);
+      } else {
+        play(target, rise(12, 0.74), 450);
+      }
+    }
+  }, { rootMargin: "0px 0px -9% 0px", threshold: revealThreshold });
 
-const initSpotlights = () => {
-  document
-    .querySelectorAll<HTMLElement>("[data-motion-spotlight]")
-    .forEach((element) => {
-      element.addEventListener("pointermove", (event) => {
-        const bounds = element.getBoundingClientRect();
-        element.style.setProperty(
-          "--spotlight-x",
-          `${event.clientX - bounds.left}px`,
-        );
-        element.style.setProperty(
-          "--spotlight-y",
-          `${event.clientY - bounds.top}px`,
-        );
-      });
-    });
-};
+  document.querySelectorAll("[data-scroll-motion]").forEach((target) => observer.observe(target));
 
-const initReveals = () => {
-  const animated = new WeakSet<Element>();
-
-  document
-    .querySelectorAll<HTMLElement>("[data-motion-header]")
-    .forEach((header) => {
-      animateIn(header, { y: [-18, 0] }, { duration: 0.6 });
-    });
-
-  document
-    .querySelectorAll<HTMLElement>("[data-motion-section]")
-    .forEach((section) => {
-      inView(
-        section,
-        () => {
-          if (animated.has(section)) return;
-          animated.add(section);
-          animateIn(section, { y: [30, 0] });
-        },
-        { amount: 0.12 },
-      );
-    });
-
-  document
-    .querySelectorAll<HTMLElement>("[data-motion-reveal]")
-    .forEach((element) => {
-      inView(
-        element,
-        () => {
-          if (animated.has(element)) return;
-          animated.add(element);
-          animateIn(element);
-        },
-        { amount: 0.2 },
-      );
-    });
-
-  document
-    .querySelectorAll<HTMLElement>("[data-motion-list]")
-    .forEach((list) => {
-      const items = list.querySelectorAll<HTMLElement>(
-        ":scope > [data-motion-item]",
-      );
-
-      inView(
-        list,
-        () => {
-          if (animated.has(list)) return;
-          animated.add(list);
-          animateIn(
-            Array.from(items),
-            { y: [28, 0] },
-            { delay: stagger(0.08) },
-          );
-        },
-        { amount: 0.14 },
-      );
-    });
-
-  document
-    .querySelectorAll<HTMLElement>(
-      "main h1, main h2, main h3, main p, main .section-kicker",
-    )
-    .forEach((element) => {
-      inView(
-        element,
-        () => {
-          if (animated.has(element)) return;
-          animated.add(element);
-          animateIn(element, { y: [16, 0] }, { duration: 0.58 });
-        },
-        { amount: 0.3 },
-      );
-    });
-};
-
-export const initMotion = () => {
-  if (document.documentElement.dataset.motionInitialized) return;
-
-  document.documentElement.dataset.motionInitialized = "true";
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  document.documentElement.dataset.motion = reducedMotion ? "reduced" : "ready";
-
-  if (reducedMotion) return;
-
-  initReveals();
-
-  const supportsFinePointer = window.matchMedia(
-    "(hover: hover) and (pointer: fine)",
-  ).matches;
-  if (!supportsFinePointer) return;
-
-  initMagnetic();
-  initTilt();
-  initSpotlights();
-};
+  reducedMotion.addEventListener("change", () => {
+    if (!reducedMotion.matches) return;
+    observer.disconnect();
+    active.forEach((animation) => animation.cancel());
+  });
+}

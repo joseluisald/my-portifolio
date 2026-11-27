@@ -1,65 +1,136 @@
 ---
-import { ArrowUpRight, MessageCircle, ShieldCheck } from "lucide-astro";
+import { FileText, MessageCircle } from "lucide-astro";
 
 const whatsappUrl = "https://wa.me/5553981302738?text=Ol%C3%A1%20Jos%C3%A9%2C%20vim%20pela%20JLA%20Code%20e%20quero%20conversar%20sobre%20um%20projeto.";
 ---
 
-<section id="contato" data-motion-section class="border-t border-border bg-primary text-primary-foreground">
-  <div class="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-24 lg:px-10 lg:py-28">
-    <div data-motion-reveal>
-      <p class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/80">
-        / vamos conversar
-      </p>
-      <h2 class="mt-6 max-w-xl font-display text-5xl font-semibold leading-[0.95] tracking-[-0.07em] sm:text-7xl">
-        Tem um desafio? <span class="text-primary-foreground/80">Manda pra cá.</span>
-      </h2>
-      <p class="mt-7 max-w-md text-base leading-7 text-primary-foreground/90 sm:text-lg">
-        Não precisa preencher formulário. Me chame pelo WhatsApp e conte, do seu jeito, o que você quer colocar de pé.
-      </p>
-
-      <div class="mt-10 flex flex-col items-start gap-5">
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-motion-magnetic
-          class="group inline-flex items-center gap-3 rounded-full bg-primary-foreground px-6 py-3.5 text-sm font-bold text-primary transition-all hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(38,52,13,0.2)]"
-        >
-          <MessageCircle class="h-5 w-5" />
-          Abrir conversa no WhatsApp
-          <ArrowUpRight class="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </a>
-        <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-primary-foreground/80">
-          <ShieldCheck class="h-4 w-4" />
-          Conversa inicial sem compromisso
-        </div>
-      </div>
+<section id="contato" class="contact" aria-labelledby="contact-title">
+  <div class="landing-frame contact-grid" data-scroll-motion="contact">
+    <div class="contact-intro" data-motion-lead>
+      <p class="section-kicker">Contato</p>
+      <h2 id="contact-title" class="landing-title">Vamos falar <em>do seu projeto?</em></h2>
+      <p>Conte o que você quer colocar de pé. A primeira conversa é sem compromisso.</p>
     </div>
 
-    <a
-      href={whatsappUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-motion-tilt
-      data-motion-spotlight
-      class="group rounded-2xl bg-primary-foreground p-7 text-foreground shadow-2xl shadow-[#26340d]/20 transition-transform sm:p-9"
-    >
-      <div class="flex items-start justify-between gap-6">
-        <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-          canal principal
+    <div class="contact-options" data-motion-support>
+      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="contact-option contact-option-primary">
+        <span class="contact-icon"><MessageCircle size={22} stroke-width={1.65} aria-hidden="true" /></span>
+        <span>
+          <strong>Falar pelo WhatsApp</strong>
+          <small>Para conversar sobre a ideia ou tirar uma dúvida.</small>
         </span>
-        <MessageCircle class="h-6 w-6 text-primary" />
-      </div>
-      <h3 class="mt-20 max-w-sm font-display text-3xl font-semibold leading-[1.02] tracking-[-0.06em] sm:text-4xl">
-        Uma conversa resolve mais que um formulário.
-      </h3>
-      <p class="mt-5 max-w-sm text-sm leading-6 text-muted-foreground">
-        Você explica o cenário com liberdade, eu faço as perguntas certas e juntos encontramos o próximo passo mais simples.
-      </p>
-      <div class="mt-10 flex items-center justify-between border-t border-border pt-5 text-sm font-bold">
-        <span>Falar agora</span>
-        <ArrowUpRight class="h-5 w-5 text-primary transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-      </div>
-    </a>
+      </a>
+      <a href="/orcamento" class="contact-option">
+        <span class="contact-icon"><FileText size={22} stroke-width={1.65} aria-hidden="true" /></span>
+        <span>
+          <strong>Preencher briefing</strong>
+          <small>Para detalhar o projeto e receber uma proposta.</small>
+        </span>
+      </a>
+    </div>
   </div>
 </section>
+
+<style>
+  .contact {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-block: 1px solid var(--rule);
+    background: radial-gradient(ellipse at 1% 100%, #354b24, transparent 67%), #192315;
+  }
+
+  .contact::before {
+    position: absolute;
+    z-index: -1;
+    inset: auto auto -56% -9%;
+    width: clamp(26rem, 58vw, 60rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 2.4rem, #c6e9a92b 2.4rem calc(2.4rem + 1px));
+    mask-image: radial-gradient(ellipse at 53% 45%, black, transparent 71%);
+    pointer-events: none;
+    content: "";
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.82fr);
+    align-items: center;
+    gap: clamp(1.65rem, 6vw, 6rem);
+    padding-block: var(--section-space);
+  }
+
+  .contact h2 {
+    font-size: clamp(2.8rem, 6.5vw, 6.4rem);
+    line-height: 0.99;
+    text-wrap: wrap;
+  }
+
+  .contact h2 em { display: block; }
+  .contact-intro > p:last-child {
+    max-width: 34ch;
+    margin-top: 1.25rem;
+    color: var(--soft-ink);
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.6;
+  }
+
+  .contact-options {
+    display: grid;
+    gap: 0.55rem;
+    padding: clamp(0.55rem, 1.3vw, 0.95rem);
+    border: 1px solid #d8e9c034;
+    border-radius: 0.95rem;
+    background: #131c11;
+    box-shadow: 0 18px 50px #090e0755;
+  }
+
+  .contact-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(0.7rem, 1.6vw, 1.15rem);
+    padding: clamp(0.9rem, 2.15vw, 1.65rem);
+    border: 1px solid var(--rule);
+    border-radius: 0.62rem;
+    background: #1e2b19;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 140ms var(--ease-out);
+  }
+
+  .contact-option-primary {
+    border-color: transparent;
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
+  .contact-icon {
+    display: grid;
+    width: clamp(2.3rem, 4vw, 3rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #c5f48145;
+    border-radius: 0.45rem;
+    color: var(--color-primary);
+  }
+
+  .contact-option-primary .contact-icon { border-color: #2337134a; color: var(--ink); }
+  .contact-option strong { display: block; font: 600 clamp(1.02rem, 1.65vw, 1.36rem) / 1.15 var(--font-display); }
+  .contact-option small { display: block; margin-top: 0.35rem; color: var(--soft-ink); font-size: 0.875rem; line-height: 1.42; }
+  .contact-option-primary small { color: #33491f; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .contact-option:hover { border-color: #c6ee9a80; background: #283921; }
+    .contact-option-primary:hover { border-color: transparent; background: #d0fa8a; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-option:active { transform: scale(0.98); }
+  }
+
+  @media (max-width: 51rem) {
+    .contact-grid { grid-template-columns: 1fr; }
+    .contact-options { max-width: 36rem; }
+    .contact::before { bottom: -24%; }
+  }
+</style>

@@ -1,26 +1,25 @@
 ---
 import { Image } from 'astro:assets';
-import { ChevronDown } from "lucide-astro";
 
 import logo from "@/assets/logo_jla.webp";
 
 const currentYear = new Date().getFullYear();
 ---
 
-<footer data-motion-reveal class="bg-background border-t border-border/40">
-  <div class="mx-auto flex max-w-7xl flex-col gap-7 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
+<footer class="bg-background border-t border-border/40">
+  <div class="landing-frame flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
     <Image
       src={logo}
       quality={75}
-      loading="eager"
+      loading="lazy"
       alt="Logo JLA Code"
-      width={168}
-      height={50}
+      width={138}
+      height={41}
     />
-    <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-      desenvolvimento com intenção © {currentYear}
+    <p class="font-mono text-xs text-muted-foreground">
+      © {currentYear} JLA Code
     </p>
-    <div class="flex items-center gap-5">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pr-14 sm:pr-32 min-[100rem]:pr-0">
       <a
         href="/orcamento"
         class="text-xs font-semibold text-primary/90 hover:text-primary transition-colors"
@@ -39,7 +38,7 @@ const currentYear = new Date().getFullYear();
         href="/#inicio"
         class="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer"
       >
-        Voltar ao topo <ChevronDown class="h-3.5 w-3.5 rotate-180" />
+        Voltar ao topo
       </a>
     </div>
   </div>

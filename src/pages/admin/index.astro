@@ -32,59 +32,41 @@ import {
 ---
 
 <Layout
+  contentTarget="#admin-content"
   title="Painel Administrativo | JLA Code"
   description="Gestão de briefings e orçamentos recebidos na JLA Code."
 >
   <div
     x-data="adminDashboard()"
-    x-init="init()"
+    id="admin-content"
+    tabindex="-1"
     class="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground"
   >
     <!-- ============================================== -->
     <!-- TELA 1: LOGIN MOCADO (SE NÃO AUTENTICADO) -->
     <!-- ============================================== -->
-    <div
-      x-show="!isAuthenticated"
-      x-transition.opacity.duration.300ms
-      class="flex min-h-screen items-center justify-center p-4 sm:p-6"
-    >
-      <!-- Atmospheric Background -->
-      <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div class="absolute -top-40 left-1/2 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-primary/10 blur-[140px]"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(183,243,77,0.035)_1px,transparent_1px)] [background-size:24px_24px]"></div>
-      </div>
 
-      <div class="w-full max-w-md">
-        <div class="rounded-2xl border border-primary/25 bg-card/90 p-7 pt-9 shadow-2xl backdrop-blur-xl sm:p-9 sm:pt-11">
-          <!-- Logo & Header -->
-          <div class="flex flex-col items-center justify-center text-center">
-            <a href="/" class="flex items-center justify-center transition-opacity hover:opacity-90">
-              <Image
-                src={logo}
-                quality={75}
-                loading="eager"
-                alt="Logo JLA Code"
-                width={160}
-                height={48}
-                class="mx-auto block"
-              />
-            </a>
-            <div class="mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary shadow-[0_0_12px_rgba(183,243,77,0.12)]">
-              <Lock class="h-3.5 w-3.5 text-primary" />
-              <span>Acesso Administrativo</span>
-            </div>
-            <h1 class="mt-4 font-display text-2xl font-semibold text-foreground">
-              Painel de Briefings
-            </h1>
-            <p class="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
-              Entre com suas credenciais para acessar os orçamentos recebidos.
-            </p>
+    <main x-show="!isAuthenticated" class="admin-login">
+      <div class="admin-login-grid">
+        <div class="admin-login-intro">
+          <a href="/" class="admin-brand" aria-label="JLA Code, início">
+            <Image src={logo} quality={75} loading="eager" alt="JLA Code" width={150} height={45} />
+          </a>
+          <div>
+            <p class="section-kicker">Área administrativa</p>
+            <h1 class="workspace-title">Painel de <em>briefings.</em></h1>
           </div>
+        </div>
+        <section class="admin-login-panel" aria-labelledby="admin-login-title">
+          <div class="admin-lock" aria-hidden="true"><Lock size={21} stroke-width={1.6} /></div>
+          <h2 id="admin-login-title" class="font-display text-3xl font-semibold tracking-tight">Entrar no painel</h2>
+          <p class="mt-2 text-muted-foreground">Acesse sua conta para gerenciar as solicitações de orçamento.</p>
 
           <!-- Mensagem de Erro -->
           <div
             x-show="errorMessage"
-            x-transition.opacity
+            x-transition.opacity.duration.155ms
+            role="alert"
             class="mt-5 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2"
           >
             <ShieldAlert class="h-4 w-4 shrink-0" />
@@ -94,12 +76,14 @@ import {
           <!-- Form de Login -->
           <form @submit.prevent="login()" class="mt-6 space-y-4">
             <div>
-              <label class="block text-xs font-mono font-medium uppercase tracking-wider text-muted-foreground">
+              <label for="admin-user" class="block text-sm font-medium text-muted-foreground">
                 E-mail ou Usuário
               </label>
               <div class="mt-1.5 relative">
                 <input
+                  id="admin-user"
                   type="text"
+                  autocomplete="username"
                   x-model="loginInput"
                   placeholder="seu-email@jlacode.com.br"
                   required
@@ -109,12 +93,14 @@ import {
             </div>
 
             <div>
-              <label class="block text-xs font-mono font-medium uppercase tracking-wider text-muted-foreground">
+              <label for="admin-password" class="block text-sm font-medium text-muted-foreground">
                 Senha de Acesso
               </label>
               <div class="mt-1.5 relative">
                 <input
+                  id="admin-password"
                   type="password"
+                  autocomplete="current-password"
                   x-model="passwordInput"
                   placeholder="Sua senha"
                   required
@@ -126,7 +112,7 @@ import {
             <button
               type="submit"
               :disabled="loadingAuth"
-              class="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-[0_0_20px_rgba(183,243,77,0.3)] transition-all hover:brightness-105 active:scale-[0.99] disabled:opacity-50"
+              class="action action-primary !w-full mt-2 disabled:opacity-50"
             >
               <span x-show="!loadingAuth">Entrar no Painel</span>
               <span x-show="loadingAuth" class="flex items-center gap-2">
@@ -140,16 +126,16 @@ import {
               &larr; Voltar para o site principal
             </a>
           </div>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
 
     <!-- ============================================== -->
     <!-- TELA 2: DASHBOARD ADMINISTRATIVO (AUTENTICADO) -->
     <!-- ============================================== -->
-    <div x-show="isAuthenticated" x-transition.opacity.duration.300ms class="space-y-6">
+    <div x-cloak x-show="isAuthenticated">
       <!-- Navbar Admin -->
-      <header class="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+      <header class="sticky top-0 z-40 workspace-header backdrop-blur-xl">
         <div class="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div class="flex items-center gap-4">
             <a href="/" class="flex items-center gap-2">
@@ -165,7 +151,7 @@ import {
             <span class="hidden sm:inline-block h-5 w-px bg-border/60"></span>
             <div class="hidden sm:flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
               <Server class="h-3.5 w-3.5" />
-              briefings.json ativo
+              Gestão de briefings
             </div>
           </div>
 
@@ -200,88 +186,86 @@ import {
       </header>
 
       <!-- Conteúdo Principal -->
-      <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+      <main id="home" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 space-y-6">
+        <div class="admin-overview">
+          <p class="section-kicker">Gestão de projetos</p>
+          <h1 class="workspace-title">Briefings recebidos</h1>
+        </div>
         <!-- KPI Cards -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div class="editorial-panel admin-metrics">
           <!-- Total -->
-          <div class="rounded-2xl border border-border/70 bg-card/60 p-4 sm:p-5 backdrop-blur-sm">
+          <div class="admin-metric">
             <span class="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Total Requests
+              Total de briefings
             </span>
             <div class="mt-2 flex items-baseline gap-2">
               <span class="font-display text-2xl font-bold text-foreground sm:text-3xl" x-text="briefings.length"></span>
-              <span class="text-xs text-muted-foreground">briefings</span>
             </div>
           </div>
 
           <!-- Pending -->
-          <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5 backdrop-blur-sm">
+          <div class="admin-metric">
             <div class="flex items-center justify-between">
               <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-300">
-                Pending
+                Pendentes
               </span>
-              <span class="flex h-2 w-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span class="flex h-2 w-2 rounded-full bg-amber-400"></span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
               <span class="font-display text-2xl font-bold text-amber-300 sm:text-3xl" x-text="countByStatus('Pending')"></span>
-              <span class="text-xs text-amber-300/70">pendentes</span>
             </div>
           </div>
 
           <!-- In Progress -->
-          <div class="rounded-2xl border border-blue-500/30 bg-blue-500/10 p-4 sm:p-5 backdrop-blur-sm">
+          <div class="admin-metric">
             <div class="flex items-center justify-between">
               <span class="font-mono text-xs font-semibold uppercase tracking-wider text-blue-300">
-                In Progress
+                Em andamento
               </span>
               <span class="flex h-2 w-2 rounded-full bg-blue-400"></span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
               <span class="font-display text-2xl font-bold text-blue-300 sm:text-3xl" x-text="countByStatus('In Progress')"></span>
-              <span class="text-xs text-blue-300/70">em andamento</span>
             </div>
           </div>
 
           <!-- Completed -->
-          <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 sm:p-5 backdrop-blur-sm">
+          <div class="admin-metric">
             <div class="flex items-center justify-between">
               <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                Completed
+                Concluídos
               </span>
               <span class="flex h-2 w-2 rounded-full bg-emerald-400"></span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
               <span class="font-display text-2xl font-bold text-emerald-300 sm:text-3xl" x-text="countByStatus('Completed')"></span>
-              <span class="text-xs text-emerald-300/70">concluídos</span>
             </div>
           </div>
         </div>
 
         <!-- GERADOR DE LINK PERSONALIZADO PARA ENVIAR AO CLIENTE -->
-        <div class="rounded-2xl border border-primary/25 bg-card/75 p-5 backdrop-blur-sm shadow-sm">
+        <div class="editorial-panel p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-border/50 pb-3">
             <div class="flex items-center gap-2.5">
               <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
                 <LinkIcon class="h-4 w-4" />
               </div>
               <div>
-                <h3 class="font-display text-sm font-semibold text-foreground">
-                  Gerador de Link de Briefing para Cliente
-                </h3>
-                <p class="text-xs text-muted-foreground">
-                  Crie um link exclusivo com nome e telefone do lead para enviar na conversa do WhatsApp.
+                <h2 class="font-display text-xl font-semibold tracking-tight text-foreground">
+                  Link de briefing
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                  Gere um link com os dados do cliente para enviar pelo WhatsApp.
                 </p>
               </div>
             </div>
-            <span class="rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 font-mono text-[10px] text-primary self-start sm:self-auto">
-              Link Personalizado /orcamento
-            </span>
           </div>
 
           <div class="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
-              <label class="block text-[11px] font-mono uppercase text-muted-foreground">Nome do Cliente</label>
+              <label for="client-link-name" class="block text-sm text-muted-foreground">Nome do cliente</label>
               <input
+                id="client-link-name"
                 type="text"
                 x-model="genNome"
                 placeholder="Ex: Carlos Silva"
@@ -289,9 +273,10 @@ import {
               />
             </div>
             <div>
-              <label class="block text-[11px] font-mono uppercase text-muted-foreground">WhatsApp com DDD</label>
+              <label for="client-link-phone" class="block text-sm text-muted-foreground">WhatsApp com DDD</label>
               <input
-                type="text"
+                id="client-link-phone"
+                type="tel"
                 x-model="genTel"
                 placeholder="Ex: 11987654321"
                 class="mt-1 w-full rounded-xl border border-border bg-background/90 px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -299,43 +284,54 @@ import {
             </div>
           </div>
 
-          <div class="mt-3 flex flex-col sm:flex-row items-center gap-2">
+          <div class="mt-3 grid items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
             <input
               type="text"
+              aria-label="Link de briefing gerado"
               readonly
               :value="generatedClientLink"
-              class="w-full rounded-xl border border-border bg-background/70 px-3.5 py-2 font-mono text-xs text-primary select-all"
+              class="min-h-11 min-w-0 w-full rounded-lg border border-border bg-background/70 px-3.5 py-2 font-mono text-sm text-primary select-all"
             />
-            <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 @click="copyGeneratedClientLink()"
-                class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 shrink-0 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-[0_0_15px_rgba(183,243,77,0.2)] hover:brightness-105 active:scale-[0.99] transition-all"
+                :data-copy-state="linkCopyState"
+                :aria-busy="linkCopyPending"
+                class="action action-primary copy-link whitespace-nowrap"
               >
-                <Copy class="h-3.5 w-3.5" />
-                <span x-text="linkCopied ? 'Link Copiado!' : 'Copiar Link'"></span>
+                <span class="copy-symbol" aria-hidden="true">
+                  <span class="copy-symbol-idle"><Copy size={15} /></span>
+                  <span class="copy-symbol-done"><Check size={16} stroke-width={2.5} /></span>
+                </span>
+                <span x-text="linkCopyState === 'copied' ? 'Link copiado' : 'Copiar link'">Copiar link</span>
               </button>
+              <span class="sr-only" role="status" x-text="linkCopyState === 'copied' ? 'Link copiado para a área de transferência.' : ''"></span>
               <a
                 :href="openWhatsappWithLink"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-1.5 shrink-0 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
+                class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-sm font-semibold text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
                 title="Abrir WhatsApp para enviar"
               >
                 <MessageCircle class="h-3.5 w-3.5 text-primary" />
-                <span class="hidden md:inline">Enviar no WhatsApp</span>
+                <span>WhatsApp</span>
               </a>
             </div>
+            <p x-cloak x-show="linkCopyState === 'error'" role="alert" class="text-sm text-red-200 lg:col-span-2">
+              Não foi possível copiar. Selecione o link para copiar manualmente.
+            </p>
           </div>
         </div>
 
         <!-- Barra de Filtros e Ferramentas -->
-        <div class="flex flex-col gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
+        <div class="editorial-panel flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <!-- Campo de Busca -->
           <div class="relative flex-1 max-w-md">
             <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
-              type="text"
+              type="search"
+              aria-label="Buscar briefings"
               x-model="searchTerm"
               placeholder="Buscar por cliente, telefone, empresa ou objetivo..."
               class="w-full rounded-xl border border-border bg-background/80 pl-9 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -348,7 +344,8 @@ import {
               <button
                 type="button"
                 @click="selectedFilter = st.key"
-                class="rounded-lg px-2.5 py-1 font-mono text-[11px] transition-all"
+                :aria-pressed="selectedFilter === st.key"
+                class="min-h-9 rounded-lg px-2.5 font-mono text-xs transition-colors duration-150"
                 :class="selectedFilter === st.key ? 'bg-primary text-primary-foreground font-bold shadow-sm' : 'bg-background/80 text-muted-foreground hover:text-foreground border border-border/60'"
               >
                 <span x-text="st.label"></span>
@@ -376,7 +373,7 @@ import {
             <button
               type="button"
               @click="downloadJsonFile()"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-150"
               title="Baixar arquivo briefings.json completo"
             >
               <Download class="h-3.5 w-3.5" />
@@ -417,7 +414,7 @@ import {
           </div>
 
           <!-- TABELA DE DADOS COM COLUNA DE STATUS (DESKTOP) -->
-          <div class="hidden md:block overflow-x-auto rounded-2xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-sm">
+          <div class="hidden md:block overflow-x-auto editorial-panel">
             <table class="w-full text-left text-xs border-collapse">
               <thead class="border-b border-border/70 bg-card/90 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
@@ -439,7 +436,7 @@ import {
                           class="flex h-2 w-2 rounded-full shrink-0"
                           :class="{
                             'bg-amber-400': b.status === 'Pending',
-                            'bg-blue-400 animate-pulse': b.status === 'In Progress',
+                            'bg-blue-400': b.status === 'In Progress',
                             'bg-emerald-400': b.status === 'Completed'
                           }"
                         ></span>
@@ -449,9 +446,9 @@ import {
                           class="rounded-lg border px-2.5 py-1 font-mono text-[11px] font-bold tracking-wider focus:outline-none cursor-pointer transition-colors shadow-sm"
                           :class="getStatusBadgeClass(b.status)"
                         >
-                          <option value="Pending" class="bg-card text-foreground font-semibold">Pending</option>
-                          <option value="In Progress" class="bg-card text-foreground font-semibold">In Progress</option>
-                          <option value="Completed" class="bg-card text-foreground font-semibold">Completed</option>
+                          <option value="Pending" class="bg-card text-foreground font-semibold">Pendente</option>
+                          <option value="In Progress" class="bg-card text-foreground font-semibold">Em andamento</option>
+                          <option value="Completed" class="bg-card text-foreground font-semibold">Concluído</option>
                         </select>
                       </div>
                     </td>
@@ -495,7 +492,7 @@ import {
                         <a
                           :href="getClientWhatsappUrl(b)"
                           target="_blank"
-                          class="inline-flex items-center gap-1 rounded-lg bg-primary/10 border border-primary/30 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all"
+                          class="inline-flex items-center gap-1 rounded-lg bg-primary/10 border border-primary/30 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-150"
                           title="Chamar cliente no WhatsApp"
                         >
                           <MessageCircle class="h-3.5 w-3.5" />
@@ -548,7 +545,7 @@ import {
                       class="flex h-2 w-2 rounded-full shrink-0"
                       :class="{
                         'bg-amber-400': b.status === 'Pending',
-                        'bg-blue-400 animate-pulse': b.status === 'In Progress',
+                        'bg-blue-400': b.status === 'In Progress',
                         'bg-emerald-400': b.status === 'Completed'
                       }"
                     ></span>
@@ -558,9 +555,9 @@ import {
                       class="rounded-lg border px-2.5 py-1 font-mono text-[11px] font-bold tracking-wider focus:outline-none cursor-pointer transition-colors shadow-sm"
                       :class="getStatusBadgeClass(b.status)"
                     >
-                      <option value="Pending" class="bg-card text-foreground">Pending</option>
-                      <option value="In Progress" class="bg-card text-foreground">In Progress</option>
-                      <option value="Completed" class="bg-card text-foreground">Completed</option>
+                      <option value="Pending" class="bg-card text-foreground">Pendente</option>
+                      <option value="In Progress" class="bg-card text-foreground">Em andamento</option>
+                      <option value="Completed" class="bg-card text-foreground">Concluído</option>
                     </select>
                   </div>
                 </div>
@@ -615,35 +612,28 @@ import {
       <!-- ============================================== -->
       <!-- MODAL DE DETALHES COMPLETOS DO BRIEFING -->
       <!-- ============================================== -->
-      <div
-        x-show="showDetailModal && selectedBriefing"
-        x-transition.opacity.duration.250ms
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-        style="display: none;"
-      >
-        <div
-          @click.outside="showDetailModal = false"
-          class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-primary/30 bg-card p-6 sm:p-8 shadow-2xl"
-        >
+      <dialog x-ref="detailDialog" @click.self="$el.close()" aria-labelledby="detail-title" class="site-dialog max-w-2xl">
+        <div class="dialog-content">
           <!-- Header Modal -->
-          <div class="flex items-start justify-between border-b border-border/60 pb-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-xs text-muted-foreground uppercase">Status:</span>
+          <div class="flex items-start justify-between gap-3 border-b border-border/60 pb-4">
+            <div class="min-w-0">
+              <h2 id="detail-title" class="font-display text-2xl font-bold text-foreground" x-text="selectedBriefing?.cliente.nome"></h2>
+              <p class="mt-2 text-sm text-muted-foreground" x-text="selectedBriefing ? formatDate(selectedBriefing.createdAt) : ''"></p>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <label for="detail-status" class="text-sm text-muted-foreground">Status</label>
                 <select
+                  id="detail-status"
                   :value="selectedBriefing?.status"
                   @change="updateStatus(selectedBriefing.id, $event.target.value)"
-                  class="rounded-lg border px-2.5 py-1 font-mono text-[11px] font-bold tracking-wider focus:outline-none cursor-pointer transition-colors shadow-sm"
+                  class="min-h-9 max-w-full rounded-lg border px-2.5 py-1 text-sm font-semibold cursor-pointer transition-colors"
                   :class="selectedBriefing ? getStatusBadgeClass(selectedBriefing.status) : ''"
                 >
-                  <option value="Pending" class="bg-card text-foreground">Pending</option>
-                  <option value="In Progress" class="bg-card text-foreground">In Progress</option>
-                  <option value="Completed" class="bg-card text-foreground">Completed</option>
+                  <option value="Pending" class="bg-card text-foreground">Pendente</option>
+                  <option value="In Progress" class="bg-card text-foreground">Em andamento</option>
+                  <option value="Completed" class="bg-card text-foreground">Concluído</option>
                 </select>
-                <span class="font-mono text-xs text-muted-foreground" x-text="selectedBriefing ? formatDate(selectedBriefing.createdAt) : ''"></span>
               </div>
-              <h2 class="mt-2 font-display text-2xl font-bold text-foreground" x-text="selectedBriefing?.cliente.nome"></h2>
-              <div class="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+              <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                 <span class="text-primary font-mono" x-text="selectedBriefing?.cliente.telefone"></span>
                 <span x-show="selectedBriefing?.cliente.empresa" x-text="`• ${selectedBriefing?.cliente.empresa}`"></span>
               </div>
@@ -651,8 +641,10 @@ import {
 
             <button
               type="button"
-              @click="showDetailModal = false"
-              class="rounded-lg p-1.5 text-muted-foreground hover:text-foreground"
+              @click="$refs.detailDialog.close()"
+              aria-label="Fechar detalhes"
+              autofocus
+              class="dialog-close"
             >
               ✕
             </button>
@@ -806,7 +798,7 @@ import {
               </button>
               <button
                 type="button"
-                @click="showDetailModal = false"
+                @click="$refs.detailDialog.close()"
                 class="rounded-xl border border-border px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
               >
                 Fechar
@@ -814,10 +806,110 @@ import {
             </div>
           </div>
         </div>
-      </div>
+      </dialog>
     </div>
   </div>
 </Layout>
+
+<style>
+  .admin-login {
+    display: grid;
+    min-height: 100svh;
+    place-items: center;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: radial-gradient(ellipse at 32% 0%, #24321b, transparent 65%), var(--ink);
+  }
+  .admin-login-grid {
+    display: grid;
+    overflow: hidden;
+    width: min(100%, 66rem);
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    box-shadow: 0 20px 80px #080c074d;
+  }
+  .admin-login-intro {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(2.25rem, 9vw, 9rem);
+    min-width: 0;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    background: radial-gradient(ellipse at 85% 10%, #41582a, transparent 86%), #222e1d;
+  }
+  .admin-login-intro::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: linear-gradient(#c7e3a417 1px, transparent 1px), linear-gradient(90deg, #c7e3a417 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem;
+    mask-image: linear-gradient(120deg, transparent 8%, black 70%);
+    content: "";
+  }
+  .admin-login-intro::after {
+    position: absolute;
+    z-index: -1;
+    inset: -6rem -7rem auto auto;
+    width: clamp(16rem, 30vw, 32rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 1.55rem, #c7e3a428 1.55rem calc(1.55rem + 1px));
+    content: "";
+  }
+  .admin-brand { width: fit-content; max-width: 100%; }
+  .admin-login-intro h1 { max-width: 10ch; margin-top: 0.65rem; }
+  .admin-login-intro em { color: var(--color-primary); font-style: normal; }
+  .admin-login-panel {
+    align-content: center;
+    min-width: 0;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    background: var(--color-card);
+  }
+  .admin-lock {
+    display: grid;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    margin-bottom: 1rem;
+    place-items: center;
+    border: 1px solid #bbf15045;
+    border-radius: 0.55rem;
+    background: #bbf15013;
+    color: var(--color-primary);
+  }
+  .admin-overview { padding-block: 0.5rem 0.75rem; }
+  .admin-overview h1 { margin-top: 0.65rem; }
+  .admin-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-metric { padding: clamp(1rem, 2.5vw, 1.7rem); }
+  .admin-metric:nth-child(even) { border-inline-start: 1px solid var(--rule); }
+  .admin-metric:nth-child(n + 3) { border-block-start: 1px solid var(--rule); }
+  .admin-metric :global(.font-display) { font-variant-numeric: tabular-nums; }
+  .copy-link { min-width: 9rem; }
+  .copy-symbol { display: grid; width: 1rem; height: 1rem; place-items: center; }
+  .copy-symbol > span { grid-area: 1 / 1; }
+  .copy-symbol-done, [data-copy-state="copied"] .copy-symbol-idle { opacity: 0; }
+  [data-copy-state="copied"] .copy-symbol-done { opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .copy-symbol > span { transition: opacity 120ms ease, transform 160ms var(--ease-out); }
+    .copy-symbol-done { transform: scale(0.85); }
+    [data-copy-state="copied"] .copy-symbol-idle { transform: scale(0.85); }
+    [data-copy-state="copied"] .copy-symbol-done { transform: scale(1); }
+  }
+
+  @media (min-width: 48rem) {
+    .admin-login-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    .admin-login-panel { border-inline-start: 1px solid var(--rule); }
+    .admin-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .admin-metric:nth-child(n + 3) { border-block-start: 0; }
+    .admin-metric + .admin-metric { border-inline-start: 1px solid var(--rule); }
+  }
+
+  @media (max-width: 47.99rem) {
+    .admin-login-panel { border-block-start: 1px solid var(--rule); }
+  }
+</style>
 
 <script is:inline>
   document.addEventListener('alpine:init', () => {
@@ -842,18 +934,19 @@ import {
 
       genNome: '',
       genTel: '',
-      linkCopied: false,
+      linkCopyState: 'idle',
+      linkCopyTimer: undefined,
+      linkCopyPending: false,
 
-      showDetailModal: false,
       selectedBriefing: null,
       selectedBriefingNotes: '',
       savingNotes: false,
 
       statusOptions: [
-        { key: 'todos', label: 'All' },
-        { key: 'Pending', label: 'Pending' },
-        { key: 'In Progress', label: 'In Progress' },
-        { key: 'Completed', label: 'Completed' }
+        { key: 'todos', label: 'Todos' },
+        { key: 'Pending', label: 'Pendentes' },
+        { key: 'In Progress', label: 'Em andamento' },
+        { key: 'Completed', label: 'Concluídos' }
       ],
 
       init() {
@@ -938,11 +1031,19 @@ import {
         return phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
       },
 
-      copyGeneratedClientLink() {
-        navigator.clipboard.writeText(this.generatedClientLink).then(() => {
-          this.linkCopied = true;
-          setTimeout(() => { this.linkCopied = false; }, 2500);
-        });
+      async copyGeneratedClientLink() {
+        if (this.linkCopyPending) return;
+        this.linkCopyPending = true;
+        clearTimeout(this.linkCopyTimer);
+        try {
+          await navigator.clipboard.writeText(this.generatedClientLink);
+          this.linkCopyState = 'copied';
+          this.linkCopyTimer = setTimeout(() => { this.linkCopyState = 'idle'; }, 2500);
+        } catch {
+          this.linkCopyState = 'error';
+        } finally {
+          this.linkCopyPending = false;
+        }
       },
 
       get filteredBriefings() {
@@ -1033,7 +1134,7 @@ import {
       openDetails(briefing) {
         this.selectedBriefing = briefing;
         this.selectedBriefingNotes = briefing.notasInternas || '';
-        this.showDetailModal = true;
+        this.$nextTick(() => this.$refs.detailDialog.showModal());
       },
 
       async saveInternalNotes() {
@@ -1071,8 +1172,8 @@ import {
           const data = await res.json();
           if (data.success) {
             this.briefings = this.briefings.filter(b => b.id !== id);
-            if (this.showDetailModal && this.selectedBriefing?.id === id) {
-              this.showDetailModal = false;
+            if (this.$refs.detailDialog.open && this.selectedBriefing?.id === id) {
+              this.$refs.detailDialog.close();
             }
           }
         } catch (err) {
