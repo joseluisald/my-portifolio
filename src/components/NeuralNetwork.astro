@@ -1,36 +1,349 @@
-<div class="mesh" data-hero-art aria-hidden="true">
-  <div class="mesh-art" data-hero-artwork>
-    <canvas></canvas>
-  </div>
+<div
+  class="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+  aria-hidden="true"
+>
+  <!-- Interactive HTML5 Canvas Neural Network -->
+  <canvas
+    x-ref="canvas"
+    class="pointer-events-none absolute inset-0 h-full w-full opacity-90 transition-opacity duration-700"
+  ></canvas>
 </div>
 
-<style>
-  .mesh {
-    position: relative;
-    isolation: isolate;
-    aspect-ratio: 1.12;
-    border: 1px solid #c4e6ae35;
-    border-radius: 0.75rem;
-    background:
-      linear-gradient(#aac99511 1px, transparent 1px),
-      linear-gradient(90deg, #aac99511 1px, transparent 1px),
-      radial-gradient(ellipse at 55% 44%, #334922, #141e12 76%);
-    background-size: 2.45rem 2.45rem, 2.45rem 2.45rem, auto;
-    background-position: center;
-    box-shadow: 0 1px 0 #e0ffa311 inset, 0 28px 72px #090d0755;
-  }
-  .mesh::before, .mesh::after {
-    position: absolute;
-    z-index: 1;
-    width: 1rem;
-    height: 1rem;
-    border-color: var(--color-primary);
-    pointer-events: none;
-    content: "";
-  }
-  .mesh::before { inset: 0.8rem auto auto 0.8rem; border-width: 1px 0 0 1px; }
-  .mesh::after { inset: auto 0.8rem 0.8rem auto; border-width: 0 1px 1px 0; }
-  .mesh-art { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #a8d65720, transparent 68%); }
-  canvas { display: block; width: 100%; height: 100%; }
-  @media (max-width: 53rem) { .mesh { aspect-ratio: 1.65; min-height: 11rem; } }
-</style>
+<script is:inline>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('neuralNetwork', () => ({
+      canvas: null,
+      ctx: null,
+      width: 0,
+      height: 0,
+      dpr: 1,
+      animId: null,
+      pulseInterval: null,
+      visible: false,
+      ready: false,
+      paused: false,
+      motionReduced: false,
+      burst: null,
+      particles: [],
+      mouse: {
+        x: -9999,
+        y: -9999,
+        active: false,
+        radius: 170, // Raio de perturbação do cursor onde as linhas se desfazem
+      },
+      synapseRadius: 135, // Distância máxima padrão entre nós para formar conexões
+
+      init() {
+        this.canvas = this.$refs.canvas;
+        this.ctx = this.canvas.getContext('2d');
+        if (!this.ctx) return;
+
+        const hero = this.$el;
+        this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        this.motionReduced = this.reducedMotion.matches;
+        this.finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+        this.onResize();
+        this.createParticles();
+        this.draw(false);
+        this.ready = true;
+
+        this.handlePointerMove = (e) => {
+          if (this.motionReduced || this.paused || !this.finePointer.matches || e.pointerType === 'touch') return;
+          if (this.$refs.networkControl.contains(e.target)) {
+            this.handlePointerLeave();
+            return;
+          }
+          const rect = this.canvas.getBoundingClientRect();
+          this.mouse.x = e.clientX - rect.left;
+          this.mouse.y = e.clientY - rect.top;
+          this.mouse.active = true;
+          hero.style.setProperty('--spotlight-x', `${this.mouse.x}px`);
+          hero.style.setProperty('--spotlight-y', `${this.mouse.y}px`);
+        };
+
+        this.handlePointerLeave = () => {
+          this.mouse.active = false;
+          this.mouse.x = -9999;
+          this.mouse.y = -9999;
+        };
+
+        this.hero = hero;
+        hero.addEventListener('pointermove', this.handlePointerMove, { passive: true });
+        hero.addEventListener('pointerleave', this.handlePointerLeave);
+        this.loop = this.loop.bind(this);
+        this.syncAnimation = this.syncAnimation.bind(this);
+        this.resizeObserver = new ResizeObserver(() => this.onResize());
+        this.resizeObserver.observe(this.canvas.parentElement);
+        this.visibilityObserver = new IntersectionObserver(([entry]) => {
+          this.visible = entry.isIntersecting;
+          this.syncAnimation();
+        });
+        this.visibilityObserver.observe(hero);
+        document.addEventListener('visibilitychange', this.syncAnimation);
+        this.reducedMotion.addEventListener('change', this.syncAnimation);
+        this.finePointer.addEventListener('change', this.handlePointerLeave);
+      },
+
+      destroy() {
+        if (!this.ctx) return;
+        this.stopAnimation();
+        this.hero.removeEventListener('pointermove', this.handlePointerMove);
+        this.hero.removeEventListener('pointerleave', this.handlePointerLeave);
+        this.resizeObserver.disconnect();
+        this.visibilityObserver.disconnect();
+        document.removeEventListener('visibilitychange', this.syncAnimation);
+        this.reducedMotion.removeEventListener('change', this.syncAnimation);
+        this.finePointer.removeEventListener('change', this.handlePointerLeave);
+      },
+
+      stopAnimation() {
+        cancelAnimationFrame(this.animId);
+        clearInterval(this.pulseInterval);
+        this.animId = this.pulseInterval = null;
+        this.burst = null;
+        this.handlePointerLeave();
+      },
+
+      disperse() {
+        if (this.paused || this.motionReduced) return;
+        const target = this.$refs.networkCore.getBoundingClientRect();
+        const canvas = this.canvas.getBoundingClientRect();
+        this.burst = {
+          x: target.left + target.width / 2 - canvas.left,
+          y: target.top + target.height / 2 - canvas.top,
+          radius: this.mouse.radius,
+          active: true,
+          until: performance.now() + 850,
+        };
+      },
+
+      toggleAnimation() {
+        this.paused = !this.paused;
+        this.syncAnimation();
+      },
+
+      syncAnimation() {
+        this.motionReduced = this.reducedMotion.matches;
+        if (!this.visible || document.hidden || this.motionReduced || this.paused) {
+          this.stopAnimation();
+          if (this.motionReduced || this.paused) {
+            this.particles.forEach(p => { p.pulse = 0; });
+            this.draw(false);
+          }
+          return;
+        }
+
+        if (this.animId !== null) return;
+        this.pulseInterval = setInterval(() => {
+          const startNode = this.particles[Math.floor(Math.random() * this.particles.length)];
+          if (startNode) startNode.pulse = 1;
+        }, 1200);
+        this.animId = requestAnimationFrame(this.loop);
+      },
+
+      onResize() {
+        if (!this.canvas) return;
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.width = rect.width;
+        this.height = rect.height;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.canvas.width = this.width * this.dpr;
+        this.canvas.height = this.height * this.dpr;
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+        if (this.particles && this.particles.length > 0) {
+          // Manter nós nos limites após resize
+          this.particles.forEach(p => {
+            if (p.x > this.width) p.x = Math.random() * this.width;
+            if (p.y > this.height) p.y = Math.random() * this.height;
+          });
+          this.draw(false);
+        }
+      },
+
+      createParticles() {
+        this.particles = [];
+        // Densidade inteligente baseada na resolução da tela
+        const area = this.width * this.height;
+        const count = Math.min(Math.max(Math.floor(area / 11000), 45), 110);
+
+        // Nós organizados em camadas neurais com variação orgânica
+        for (let i = 0; i < count; i++) {
+          const x = Math.random() * this.width;
+          const y = Math.random() * this.height;
+
+          this.particles.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5,
+            radius: Math.random() < 0.25 ? 3.2 : Math.random() < 0.6 ? 2.2 : 1.5,
+            pulse: 0,
+            energy: Math.random() * Math.PI * 2,
+            isCore: Math.random() < 0.18, // Neurônio principal com halo
+          });
+        }
+      },
+
+      loop() {
+        this.draw(true);
+        this.animId = requestAnimationFrame(this.loop);
+      },
+
+      draw(advance) {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+
+        const now = performance.now();
+        const time = now * 0.001;
+        const mouse = this.burst?.until > now ? this.burst : this.mouse;
+        const maxDist = this.synapseRadius;
+        const mouseR = mouse.radius;
+
+        // 1. Atualizar física dos neurônios
+        for (let i = 0; advance && i < this.particles.length; i++) {
+          const p = this.particles[i];
+
+          // Movimento suave contínuo tipo flutuação sináptica
+          p.x += p.vx + Math.sin(time + p.energy) * 0.15;
+          p.y += p.vy + Math.cos(time + p.energy) * 0.15;
+
+          // Rebatimento suave nas bordas
+          if (p.x < 10) { p.x = 10; p.vx *= -1; }
+          else if (p.x > this.width - 10) { p.x = this.width - 10; p.vx *= -1; }
+
+          if (p.y < 10) { p.y = 10; p.vy *= -1; }
+          else if (p.y > this.height - 10) { p.y = this.height - 10; p.vy *= -1; }
+
+          // Efeito de repulsão / perturbação nos neurônios quando o mouse está próximo
+          if (mouse.active) {
+            const dx = p.x - mouse.x;
+            const dy = p.y - mouse.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < mouseR && dist > 0.001) {
+              // Força de repulsão inversamente proporcional à distância
+              const force = (1 - dist / mouseR) * 3.5;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              p.x += nx * force;
+              p.y += ny * force;
+            }
+          }
+
+          // Dissipação de pulso energético
+          if (p.pulse > 0.02) {
+            p.pulse *= 0.94;
+          } else {
+            p.pulse = 0;
+          }
+        }
+
+        // 2. Traçar conexões sinápticas que se desfazem na passagem do mouse
+        this.ctx.lineWidth = 1;
+        for (let i = 0; i < this.particles.length; i++) {
+          const p1 = this.particles[i];
+
+          for (let j = i + 1; j < this.particles.length; j++) {
+            const p2 = this.particles[j];
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist > 0 && dist < maxDist) {
+              // Calcular a menor distância da linha [p1 -> p2] até a posição do mouse
+              let severance = 0; // 0 = conexão intacta, 1 = completamente rompida/desfeita
+
+              if (mouse.active) {
+                // Projeção do ponto do mouse sobre o segmento de reta da conexão
+                const l2 = dist * dist;
+                const t = Math.max(0, Math.min(1, ((mouse.x - p1.x) * dx + (mouse.y - p1.y) * dy) / l2));
+                const projX = p1.x + t * dx;
+                const projY = p1.y + t * dy;
+                const distToMouse = Math.hypot(mouse.x - projX, mouse.y - projY);
+
+                if (distToMouse < mouseR) {
+                  // Conexão se dissolve e se dissipa próximo ao mouse
+                  severance = Math.pow(1 - distToMouse / mouseR, 1.3);
+                }
+              }
+
+              // Se a linha foi cortada pela proximidade do mouse, ela se desfaz gradualmente
+              const baseAlpha = (1 - dist / maxDist) * 0.45;
+              const finalAlpha = baseAlpha * (1 - severance);
+
+              if (finalAlpha > 0.015) {
+                // Propagação de pulso entre nós conectados
+                const pulseStrength = Math.max(p1.pulse, p2.pulse);
+
+                this.ctx.beginPath();
+                this.ctx.moveTo(p1.x, p1.y);
+                this.ctx.lineTo(p2.x, p2.y);
+
+                if (pulseStrength > 0.1) {
+                  // Sinapse disparando sinal luminoso com a cor primary (#b7f34d)
+                  this.ctx.strokeStyle = `rgba(183, 243, 77, ${Math.min(finalAlpha + pulseStrength * 0.6, 0.95)})`;
+                  this.ctx.lineWidth = 1.6;
+                } else {
+                  // Conexão neural padrão
+                  this.ctx.strokeStyle = `rgba(183, 243, 77, ${finalAlpha})`;
+                  this.ctx.lineWidth = 0.9;
+                }
+                this.ctx.stroke();
+
+                // Disparo em cadeia: se um nó tem pulso forte, propaga para o vizinho próximo
+                if (p1.pulse > 0.7 && p2.pulse < 0.2 && severance < 0.3) {
+                  p2.pulse = p1.pulse * 0.85;
+                }
+              }
+            }
+          }
+        }
+
+        // 3. Desenhar neurônios / nós
+        for (let i = 0; i < this.particles.length; i++) {
+          const p = this.particles[i];
+          const isExcited = p.pulse > 0.1;
+          const radius = p.radius + (p.pulse * 2.5);
+
+          // Glow ao redor de nós especiais ou excitados
+          if (p.isCore || isExcited) {
+            const glowR = radius * 3.8;
+            const glowGrad = this.ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
+            glowGrad.addColorStop(0, isExcited ? 'rgba(183, 243, 77, 0.45)' : 'rgba(183, 243, 77, 0.2)');
+            glowGrad.addColorStop(1, 'rgba(183, 243, 77, 0)');
+
+            this.ctx.fillStyle = glowGrad;
+            this.ctx.beginPath();
+            this.ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+
+          // Corpo do nó
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+          this.ctx.fillStyle = isExcited
+            ? 'rgba(255, 255, 255, 0.98)'
+            : p.isCore
+            ? 'rgba(183, 243, 77, 0.95)'
+            : 'rgba(183, 243, 77, 0.65)';
+          this.ctx.fill();
+        }
+
+        // 4. Efeito especial na posição do cursor do mouse (dissipador de campo sináptico)
+        if (mouse.active) {
+          const cursorGlow = this.ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, mouseR * 0.75);
+          cursorGlow.addColorStop(0, 'rgba(183, 243, 77, 0.08)');
+          cursorGlow.addColorStop(0.5, 'rgba(64, 123, 255, 0.04)');
+          cursorGlow.addColorStop(1, 'rgba(183, 243, 77, 0)');
+
+          this.ctx.fillStyle = cursorGlow;
+          this.ctx.beginPath();
+          this.ctx.arc(mouse.x, mouse.y, mouseR * 0.75, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+      }
+    }));
+  });
+</script>

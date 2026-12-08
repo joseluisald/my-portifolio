@@ -18,58 +18,28 @@ const stackGroups = [
 ];
 ---
 
-<section id="stacks" class="stack-section" aria-labelledby="stack-title">
+<section id="stacks" class="bg-[#151c13] py-(--section-space)" aria-labelledby="stack-title">
   <div class="landing-frame">
-    <header class="stack-intro">
+    <header class="grid items-end gap-x-12 gap-y-[1.1rem] min-[54rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.46fr)]">
       <div>
         <p class="section-kicker">Tecnologias</p>
-        <h2 id="stack-title" class="landing-title">
+        <h2 id="stack-title" class="landing-title max-w-[17ch] text-wrap">
           Da interface à <em>infraestrutura.</em>
         </h2>
       </div>
-      <p>Escolho as ferramentas de acordo com o projeto, do que o visitante vê à manutenção depois do lançamento.</p>
+      <p class="max-w-[34ch] leading-[1.6] text-soft-ink">Escolho as ferramentas de acordo com o projeto, do que o visitante vê à manutenção depois do lançamento.</p>
     </header>
 
-    <div class="stack-groups">
+    <div class="mt-[clamp(2rem,4.6vw,4rem)] grid rounded-xl border border-rule bg-card min-[54rem]:grid-cols-3" data-scroll-motion="stacks">
       {stackGroups.map(({ category, description, technologies }) => (
-        <article>
-          <h3>{category}</h3>
-          <p>{description}</p>
-          <ul role="list" aria-label={`Tecnologias de ${category}`}>
-            {technologies.map((tech) => <li>{tech}</li>)}
+        <article class="grid grid-rows-[auto_1fr_auto] gap-[0.65rem] border-rule p-[clamp(1.2rem,2.7vw,2.3rem)] not-first:border-t min-[54rem]:not-first:border-s min-[54rem]:not-first:border-t-0">
+          <h3 class="font-display text-[clamp(1.35rem,2.6vw,2rem)]/[1.1] font-semibold tracking-[-0.04em]">{category}</h3>
+          <p class="leading-[1.55] text-soft-ink">{description}</p>
+          <ul class="mt-[0.45rem] flex flex-wrap gap-[0.45rem]" role="list" aria-label={`Tecnologias de ${category}`}>
+            {technologies.map((tech) => <li class="rounded-[0.3rem] border border-rule px-[0.55rem] py-[0.28rem] font-mono text-[0.81rem]/[1.4]">{tech}</li>)}
           </ul>
         </article>
       ))}
     </div>
   </div>
 </section>
-
-<style>
-  .stack-section { padding-block: var(--section-space); background: #151c13; }
-  .stack-intro { display: grid; gap: 1.1rem 3rem; align-items: end; }
-  .stack-intro h2 { max-width: 17ch; text-wrap: wrap; }
-  .stack-intro > p { max-width: 34ch; color: var(--soft-ink); line-height: 1.6; }
-  .stack-groups {
-    display: grid;
-    margin-top: clamp(2rem, 4.6vw, 4rem);
-    border: 1px solid var(--rule);
-    border-radius: 0.75rem;
-    background: var(--color-card);
-  }
-  article { display: grid; grid-template-rows: auto 1fr auto; gap: 0.65rem; padding: clamp(1.2rem, 2.7vw, 2.3rem); }
-  article + article { border-block-start: 1px solid var(--rule); }
-  h3 { font: 600 clamp(1.35rem, 2.6vw, 2rem) / 1.1 var(--font-display); letter-spacing: -0.04em; }
-  article p { color: var(--soft-ink); line-height: 1.55; }
-  ul { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.45rem; }
-  li {
-    padding: 0.28rem 0.55rem;
-    border: 1px solid var(--rule);
-    border-radius: 0.3rem;
-    font: 400 0.81rem / 1.4 var(--font-mono);
-  }
-  @media (min-width: 54rem) {
-    .stack-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 0.46fr); }
-    .stack-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    article + article { border-block-start: 0; border-inline-start: 1px solid var(--rule); }
-  }
-</style>

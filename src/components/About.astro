@@ -21,8 +21,8 @@ import { ExternalLink } from "lucide-astro";
         Conheça minha trajetória <ExternalLink class="h-4 w-4" aria-hidden="true" />
       </a>
     </div>
-    <div class="profile-card lg:order-first">
-      <span class="profile-mark" aria-hidden="true">JL</span>
+    <div class="profile-card grid gap-[clamp(1.1rem,3vw,2.25rem)] rounded-xl border border-rule p-[clamp(1.4rem,4vw,3rem)] lg:order-first" data-scroll-motion="profile">
+      <span class="profile-mark font-display text-[clamp(4.5rem,10vw,9rem)]/[0.9] font-semibold tracking-[-0.1em] text-transparent" aria-hidden="true">JL</span>
       <div>
         <p class="font-display text-3xl font-semibold tracking-tight">José Luis Aldrighi</p>
         <p class="mt-2 text-muted-foreground">Desenvolvedor web e técnico em informática</p>
@@ -30,20 +30,3 @@ import { ExternalLink } from "lucide-astro";
     </div>
   </div>
 </section>
-
-<style>
-  .profile-card {
-    display: grid;
-    gap: clamp(1.1rem, 3vw, 2.25rem);
-    padding: clamp(1.4rem, 4vw, 3rem);
-    border: 1px solid var(--rule);
-    border-radius: 0.75rem;
-    background: radial-gradient(ellipse at top right, #354926, transparent 80%), var(--color-card);
-  }
-  .profile-mark {
-    color: transparent;
-    font: 600 clamp(4.5rem, 10vw, 9rem) / 0.9 var(--font-display);
-    letter-spacing: -0.1em;
-    -webkit-text-stroke: 1px #c5ec8eb3;
-  }
-</style>

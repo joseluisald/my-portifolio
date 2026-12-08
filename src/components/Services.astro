@@ -26,48 +26,27 @@ const services = [
 ];
 ---
 
-<section id="servicos" class="paper-section services" aria-labelledby="services-title">
+<section id="servicos" class="paper-section py-(--section-space)" aria-labelledby="services-title">
   <div class="landing-frame">
-    <div class="services-intro">
+    <div class="grid items-end gap-x-12 gap-y-6 [@media(width>46rem)]:grid-cols-[minmax(0,1fr)_minmax(0,0.42fr)]">
       <div>
         <p class="section-kicker">Serviços</p>
-        <h2 id="services-title" class="landing-title">Tecnologia que deixa tudo mais <em>simples.</em></h2>
+        <h2 id="services-title" class="landing-title max-w-[15ch] text-wrap">Tecnologia que deixa tudo mais <em>simples.</em></h2>
       </div>
-      <p>Da primeira página ao suporte do dia a dia, cada projeto começa pelo que você precisa resolver.</p>
+      <p class="max-w-[31ch] text-[clamp(1rem,1.6vw,1.2rem)] text-soft-ink">Da primeira página ao suporte do dia a dia, cada projeto começa pelo que você precisa resolver.</p>
     </div>
-    <div class="service-grid" data-scroll-motion="services">
+    <div class="mt-[clamp(2rem,5vw,4.5rem)] grid gap-[clamp(0.7rem,1.4vw,1.25rem)] [@media(width>46rem)]:grid-cols-[minmax(0,1.24fr)_repeat(2,minmax(0,1fr))]" data-scroll-motion="services">
       {services.map(({ icon: Icon, title, description, items }) => (
-        <article class="service">
-          <span class="service-icon"><Icon size={26} stroke-width={1.5} aria-hidden="true" /></span>
-          <h3>{title}</h3>
-          <p>{description}</p>
-          <ul>
-            {items.map((item) => <li><Check size={15} aria-hidden="true" /> {item}</li>)}
+        <article class="service grid grid-rows-[auto_auto_1fr_auto] rounded-xl border border-rule p-[clamp(1.25rem,2.5vw,2.5rem)] not-first:bg-[#f7f8ef]
+          [@media(width<=46rem)]:grid-cols-[auto_1fr] [@media(width<=46rem)]:grid-rows-[auto] [@media(width<=46rem)]:items-center [@media(width<=46rem)]:gap-x-[0.8rem]">
+          <span class="grid aspect-square w-12 place-items-center rounded-full border border-rule text-[color:var(--service-icon,#486236)]"><Icon size={26} stroke-width={1.5} aria-hidden="true" /></span>
+          <h3 class="font-display text-[clamp(1.4rem,2.6vw,2.5rem)]/[1.04] font-semibold tracking-[-0.055em] [@media(width>46rem)]:mt-[clamp(1.25rem,3vw,2.5rem)]">{title}</h3>
+          <p class="mt-[0.65rem] leading-[1.55] text-soft-ink [@media(width<=46rem)]:col-span-full">{description}</p>
+          <ul class="mt-[1.15rem] grid gap-[0.45rem] border-t border-rule pt-4 text-[0.92rem] [@media(width<=46rem)]:col-span-full">
+            {items.map((item) => <li class="flex items-center gap-[0.45rem]"><Check class="flex-none text-[color:var(--service-icon,#486236)]" size={15} aria-hidden="true" /> {item}</li>)}
           </ul>
         </article>
       ))}
     </div>
   </div>
 </section>
-
-<style>
-  .services { padding-block: var(--section-space); }
-  .services-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr); align-items: end; gap: 1.5rem 3rem; }
-  .services-intro h2 { max-width: 15ch; text-wrap: wrap; }
-  .services-intro p:last-child { max-width: 31ch; color: var(--soft-ink); font-size: clamp(1rem, 1.6vw, 1.2rem); }
-  .service-grid { display: grid; grid-template-columns: minmax(0, 1.24fr) repeat(2, minmax(0, 1fr)); gap: clamp(0.7rem, 1.4vw, 1.25rem); margin-top: clamp(2rem, 5vw, 4.5rem); }
-  .service { display: grid; grid-template-rows: auto auto 1fr auto; padding: clamp(1.25rem, 2.5vw, 2.5rem); border: 1px solid var(--rule); border-radius: 0.75rem; background: #f7f8ef; }
-  .service:first-child { color: #eff2e6; background: radial-gradient(ellipse at 10% 0%, #344627, transparent 70%), #1a2417; --rule: #d8ebc738; --soft-ink: #c6cfbe; --icon: var(--color-primary); }
-  .service-icon { display: grid; width: 3rem; aspect-ratio: 1; place-items: center; color: var(--icon, #486236); border: 1px solid var(--rule); border-radius: 50%; }
-  h3 { margin-top: clamp(1.25rem, 3vw, 2.5rem); font: 600 clamp(1.4rem, 2.6vw, 2.5rem) / 1.04 var(--font-display); letter-spacing: -0.055em; }
-  .service > p { margin-top: 0.65rem; color: var(--soft-ink); line-height: 1.55; }
-  .service ul { display: grid; gap: 0.45rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.92rem; }
-  .service li { display: flex; align-items: center; gap: 0.45rem; }
-  .service li :global(svg) { flex: none; color: var(--icon, #486236); }
-  @media (max-width: 46rem) {
-    .services-intro, .service-grid { grid-template-columns: 1fr; }
-    .service { grid-template-columns: auto 1fr; grid-template-rows: auto; align-items: center; gap: 0 0.8rem; }
-    .service h3 { margin-top: 0; }
-    .service > :is(p, ul) { grid-column: 1 / -1; }
-  }
-</style>

@@ -1,9 +1,10 @@
+import { animate } from "motion";
+
 const easeOut = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 export function initMotion() {
-  const artwork = document.querySelector("[data-hero-artwork]");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!artwork || reducedMotion.matches) return;
+  if (reducedMotion.matches) return;
 
   const active = new Set<Animation>();
 
@@ -12,19 +13,6 @@ export function initMotion() {
     const animation = element.animate(frames, { duration, delay, easing: easeOut, fill: "backwards" });
     active.add(animation);
     animation.finished.then(() => active.delete(animation), () => active.delete(animation));
-  }
-
-  if (window.scrollY <= 40 && !location.hash) {
-    document.querySelectorAll("[data-hero-line]").forEach((line, index) => {
-      play(line, [
-        { opacity: 0.7, transform: "translateY(0.14em)" },
-        { opacity: 1, transform: "translateY(0)" },
-      ], index === 0 ? 540 : 440, index === 0 ? 0 : 95);
-    });
-    play(artwork, [
-      { opacity: 0.55, transform: "scale(0.98)" },
-      { opacity: 1, transform: "scale(1)" },
-    ], 650);
   }
 
   const rise = (distance: number, opacity: number): Keyframe[] => [
@@ -39,16 +27,41 @@ export function initMotion() {
       observer.unobserve(target);
       if (reducedMotion.matches || target.matches(":focus-within")) continue;
 
-      if (target.getAttribute("data-scroll-motion") === "contact") {
+      if (target.matches("[data-motion-section], [data-motion-reveal]")) {
+        const distance = target.hasAttribute("data-motion-section") ? 30 : 24;
+        play(target, rise(distance, 0), 720);
+      } else if (target.getAttribute("data-scroll-motion") === "contact") {
         play(target.querySelector("[data-motion-lead]"), rise(16, 0.68), 520);
         play(target.querySelector("[data-motion-support]"), rise(10, 0.78), 410, 75);
+      } else if (target.getAttribute("data-scroll-motion") === "project-preview") {
+        play(target, [
+          { opacity: 0.6, transform: "translateY(18px) scale(0.98)" },
+          { opacity: 1, transform: "translateY(0) scale(1)" },
+        ], 580);
       } else {
         play(target, rise(12, 0.74), 450);
       }
     }
   }, { rootMargin: "0px 0px -9% 0px", threshold: revealThreshold });
 
-  document.querySelectorAll("[data-scroll-motion]").forEach((target) => observer.observe(target));
+  document.querySelectorAll("[data-motion-section], [data-motion-reveal], [data-scroll-motion]")
+    .forEach((target) => observer.observe(target));
+
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  document.querySelectorAll<HTMLElement>("[data-motion-magnetic]").forEach((element) => {
+    element.addEventListener("pointermove", (event) => {
+      if (!finePointer.matches || reducedMotion.matches || event.pointerType === "touch") return;
+      const bounds = element.getBoundingClientRect();
+      const x = event.clientX - bounds.left - bounds.width / 2;
+      const y = event.clientY - bounds.top - bounds.height / 2;
+      animate(element, { x: x * 0.14, y: y * 0.14 }, { type: "spring", stiffness: 280, damping: 18 });
+    });
+
+    element.addEventListener("pointerleave", () => {
+      if (reducedMotion.matches || !finePointer.matches) return;
+      animate(element, { x: 0, y: 0 }, { type: "spring", stiffness: 300, damping: 22 });
+    });
+  });
 
   reducedMotion.addEventListener("change", () => {
     if (!reducedMotion.matches) return;

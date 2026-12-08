@@ -1,9 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import EntryLoader from "../components/EntryLoader.astro";
 import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
 import Services from "../components/Services.astro";
 import TrustSignals from "../components/TrustSignals.astro";
+import Projects from "../components/Projects.astro";
 import Stacks from "../components/Stacks.astro";
 import ParallaxBand from "../components/ParallaxBand.astro";
 import Process from "../components/Process.astro";
@@ -15,11 +17,13 @@ import FloatingWhatsapp from "../components/FloatingWhatsapp.astro";
 ---
 
 <Layout>
+  <EntryLoader delay={1500}/>
   <Header />
   <main id="home" tabindex="-1">
     <Hero />
     <Services />
     <TrustSignals />
+    <Projects />
     <Stacks />
     <ParallaxBand />
     <Process />

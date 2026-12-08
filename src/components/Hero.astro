@@ -1,63 +1,54 @@
 ---
 import NeuralNetwork from "./NeuralNetwork.astro";
+import { ArrowDownRight, ArrowUpRight, Orbit, Pause, Play } from "lucide-astro";
 ---
 
-<section id="inicio" class="landing-hero" aria-labelledby="hero-title">
-  <div class="landing-frame hero-grid">
-    <div class="hero-copy">
-      <p class="section-kicker hero-kicker">Estúdio de tecnologia</p>
-      <h1 id="hero-title">
-        <span data-hero-line>Código que<br /><em>resolve.</em></span>
-        <span class="hero-secondary" data-hero-line>Presença que cresce.</span>
+<section id="inicio" x-data="neuralNetwork()" aria-labelledby="hero-title" data-motion-section data-motion-spotlight class="hero-background relative isolate overflow-hidden border-b border-border/60">
+  <NeuralNetwork />
+
+  <div class="landing-frame hero-content grid grid-cols-1 content-center gap-y-[clamp(2.5rem,7vw,4.5rem)] min-[54rem]:grid-cols-[minmax(0,1fr)_minmax(12rem,0.3fr)] min-[54rem]:items-center min-[54rem]:gap-x-[clamp(2rem,5vw,5rem)]">
+    <div data-motion-reveal>
+      <p class="section-kicker">Tecnologia com propósito</p>
+
+      <h1 id="hero-title" class="mt-[1.4rem] max-w-[15ch] font-display text-[clamp(2.8rem,8.1vw,6.15rem)]/[0.94] font-semibold tracking-[-0.07em] text-foreground min-[54rem]:text-[clamp(3.75rem,7.2vw,6.15rem)]/[0.94]">
+        Código que <span class="text-primary">resolve.</span>{" "}
+        <span class="hero-title-secondary mt-[0.22em] block">Presença que cresce.</span>
       </h1>
-      <p class="hero-description">Desenvolvimento web, suporte técnico e estratégia digital para transformar ideias em soluções que funcionam de verdade.</p>
-      <div class="hero-actions">
-        <a href="#contato" class="action action-primary">Tirar ideia do papel</a>
-        <a href="#servicos" class="landing-text-link">Explorar serviços</a>
+
+      <p class="mt-6 max-w-[47ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+        Desenvolvimento web, suporte técnico e estratégia digital para transformar ideias em soluções que funcionam de verdade.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a
+          href="#contato"
+          data-motion-magnetic
+          class="group inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground transition-all hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(183,243,77,0.18)]"
+        >
+          Tirar ideia do papel
+          <ArrowUpRight class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+        </a>
+        <a
+          href="#servicos"
+          class="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
+        >
+          Explorar serviços
+          <ArrowDownRight class="h-4 w-4 shrink-0 transition-transform group-hover:translate-y-1" aria-hidden="true" />
+        </a>
       </div>
     </div>
-    <NeuralNetwork />
+
+    <div class="grid justify-items-start gap-[0.35rem] min-[54rem]:justify-items-center" x-ref="networkControl" x-cloak x-show="ready && !motionReduced" data-motion-reveal>
+      <button class="network-trigger inline-flex min-h-11 w-fit cursor-pointer items-center gap-[0.85rem] text-sm/[inherit] font-semibold text-foreground disabled:cursor-default disabled:opacity-45 min-[54rem]:flex-col" type="button" @click="disperse()" :disabled="paused">
+        <span class="network-orbit relative grid aspect-square w-[3.25rem] flex-none place-items-center rounded-full border border-rule bg-ink text-primary min-[54rem]:w-[clamp(4.75rem,8vw,6.5rem)]" x-ref="networkCore">
+          <Orbit size={26} stroke-width={1.5} aria-hidden="true" />
+        </span>
+        <span class="min-[54rem]:pt-5">Dispersar a rede</span>
+      </button>
+      <button class="inline-flex min-h-11 w-fit cursor-pointer items-center text-sm/[inherit] font-semibold text-muted-foreground hover:text-primary focus-visible:text-primary" type="button" @click="toggleAnimation()">
+        <span class="flex items-center gap-[0.45rem]" x-show="!paused"><Pause size={15} aria-hidden="true" /> Pausar rede</span>
+        <span class="flex items-center gap-[0.45rem]" x-show="paused"><Play size={15} aria-hidden="true" /> Retomar rede</span>
+      </button>
+    </div>
   </div>
 </section>
-
-<style>
-  .landing-hero {
-    overflow: clip;
-    background: radial-gradient(ellipse at 86% 55%, #29371a, transparent 54%), radial-gradient(ellipse at 20% 0%, #1b2516, transparent 56%), var(--ink);
-  }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(1.5rem, 4vw, 4rem);
-    padding-block: clamp(3.25rem, 6.15vw, 6.4rem) clamp(3.4rem, 7vw, 7rem);
-  }
-  .hero-kicker { display: flex; align-items: center; gap: 0.7rem; }
-  .hero-kicker::before { content: ""; width: 1.75rem; height: 1px; background: currentColor; }
-  h1 {
-    margin-top: 1.4rem;
-    font: 600 clamp(3.5rem, 8.25vw, 8rem) / 0.9 var(--font-display);
-    letter-spacing: -0.068em;
-  }
-  h1 span { display: block; }
-  h1 em { color: var(--color-primary); font-style: normal; }
-  .hero-secondary {
-    margin-top: 1.1rem;
-    color: #e1e7d5;
-    font: italic 400 0.39em / 1.08 Georgia, serif;
-    letter-spacing: -0.055em;
-  }
-  .hero-description {
-    max-width: 34ch;
-    margin-top: 1.4rem;
-    color: var(--soft-ink);
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
-    line-height: 1.6;
-  }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; margin-top: 1.65rem; }
-  @media (max-width: 53rem) {
-    .hero-grid { grid-template-columns: 1fr; gap: 2rem; padding-bottom: 2rem; }
-    h1 { font-size: clamp(3.25rem, 13vw, 7rem); }
-    .hero-secondary { font-size: 0.49em; }
-  }
-</style>

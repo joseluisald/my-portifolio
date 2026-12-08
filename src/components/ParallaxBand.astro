@@ -1,52 +1,13 @@
-<section id="parallax-band" class="band" aria-labelledby="band-title">
-  <div class="band-type" aria-hidden="true">Código &amp; produto</div>
-  <div class="landing-frame band-layout">
+<section id="parallax-band" class="band relative isolate overflow-clip border-y border-rule" aria-labelledby="band-title">
+  <div class="band-type pointer-events-none absolute bottom-[-0.13em] left-[-4vw] z-[-1] font-display text-[clamp(5rem,16vw,17rem)]/[0.9] font-semibold tracking-[-0.085em] whitespace-nowrap text-transparent select-none" aria-hidden="true">Código &amp; produto</div>
+  <div class="landing-frame grid items-end gap-[clamp(1.5rem,5vw,5rem)] pt-(--section-space) pb-[clamp(7rem,14vw,13rem)] [@media(width>47rem)]:grid-cols-[minmax(0,1.7fr)_minmax(0,0.8fr)]">
     <div>
       <p class="section-kicker">Arquitetura de soluções</p>
-      <h2 id="band-title" class="landing-title">Uma base para seu projeto <em>evoluir.</em></h2>
+      <h2 id="band-title" class="landing-title max-w-[16ch]">Uma base para seu projeto <em>evoluir.</em></h2>
     </div>
-    <div class="band-aside">
-      <p>Ferramentas modernas, escolhas conscientes e código preparado para funcionar no mundo real.</p>
+    <div>
+      <p class="mb-4 max-w-[30ch] leading-[1.6] text-soft-ink">Ferramentas modernas, escolhas conscientes e código preparado para funcionar no mundo real.</p>
       <a href="#contato" class="action action-primary">Encontrar a stack certa</a>
     </div>
   </div>
 </section>
-
-<style>
-  .band {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    border-block: 1px solid var(--rule);
-    background: radial-gradient(ellipse at 75% 120%, #364a21, transparent 67%), #182315;
-  }
-  .band-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr);
-    align-items: end;
-    gap: clamp(1.5rem, 5vw, 5rem);
-    padding-block: var(--section-space) clamp(7rem, 14vw, 13rem);
-  }
-  .band h2 { max-width: 16ch; }
-  .band-aside p { max-width: 30ch; margin-bottom: 1rem; color: var(--soft-ink); line-height: 1.6; }
-  .band-type {
-    position: absolute;
-    z-index: -1;
-    inset: auto auto -0.13em -4vw;
-    color: transparent;
-    font: 600 clamp(5rem, 16vw, 17rem) / 0.9 var(--font-display);
-    letter-spacing: -0.085em;
-    white-space: nowrap;
-    -webkit-text-stroke: 1px #aee37042;
-    pointer-events: none;
-    user-select: none;
-  }
-  @keyframes band-drift { from { transform: translateX(3%); } to { transform: translateX(-4%); } }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
-      .band { view-timeline: --band block; }
-      .band-type { animation: band-drift linear both; animation-timeline: --band; animation-range: entry 0% exit 100%; }
-    }
-  }
-  @media (max-width: 47rem) { .band-layout { grid-template-columns: 1fr; } }
-</style>
